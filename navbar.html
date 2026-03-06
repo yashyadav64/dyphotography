@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DY Photography | Official Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --gold: #D4AF37; 
+            --dark-bg: #050505; 
+            --card-bg: #111111;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--dark-bg); color: var(--white); overflow-x: hidden; }
+
+        /* --- Navbar --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+            border-bottom: 1.5px solid var(--gold);
+        }
+        .logo { 
+            font-family: 'Cinzel', serif; 
+            color: var(--gold); 
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+        .logo span { color: white; font-size: 0.8rem; margin-left: 5px; }
+
+        /* Desktop Menu (Laptop par dikhega) */
+        .nav-links { display: flex; align-items: center; gap: 25px; }
+        .nav-links a { 
+            color: #bbb; text-decoration: none; font-size: 0.85rem; 
+            text-transform: uppercase; transition: 0.3s; letter-spacing: 1px;
+            font-weight: 400;
+        }
+        .nav-links a:hover { color: var(--gold); }
+
+        .btn-order { 
+            background: var(--gold); color: black; border: none; 
+            padding: 10px 20px; border-radius: 4px; font-weight: 700; 
+            cursor: pointer; transition: 0.4s; text-transform: uppercase; font-size: 0.8rem;
+        }
+        .btn-order:hover { transform: scale(1.05); box-shadow: 0 0 15px var(--gold); }
+
+        .menu-toggle { font-size: 1.6rem; color: var(--gold); cursor: pointer; display: none; }
+
+        /* --- Sidebar (Mobile Only) --- */
+        .sidebar {
+            position: fixed; top: 0; right: -100%; width: 280px; height: 100vh;
+            background: #000; z-index: 2000; transition: 0.5s ease-in-out;
+            padding: 40px 20px; border-left: 2px solid var(--gold);
+        }
+        .sidebar.active { right: 0; }
+        .close-x { font-size: 2rem; color: var(--gold); cursor: pointer; float: right; }
+        
+        .sidebar-menu { margin-top: 50px; }
+        .sidebar-menu a { 
+            display: block; color: white; text-decoration: none; font-size: 1.1rem;
+            padding: 15px 0; border-bottom: 1px solid #222; transition: 0.3s;
+        }
+        .sidebar-menu a i { color: var(--gold); margin-right: 10px; width: 20px; }
+        .sidebar-menu a:hover { color: var(--gold); padding-left: 10px; }
+
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; z-index: 1500; }
+        .overlay.active { display: block; }
+
+        /* --- Hero Section --- */
+        .hero { 
+            height: 100vh; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; text-align: center;
+            padding: 0 20px;
+            background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)), url('https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover; background-position: center;
+        }
+        .hero h1 { 
+            font-family: 'Cinzel', serif; 
+            font-size: clamp(2.2rem, 8vw, 5rem); 
+            color: var(--gold); 
+            margin-bottom: 15px;
+            letter-spacing: 5px;
+        }
+        .hero p { font-size: 0.9rem; color: #ddd; letter-spacing: 3px; text-transform: uppercase; }
+
+        /* --- RESPONSIVE LOGIC --- */
+        @media (max-width: 992px) {
+            .nav-links { display: none; } /* Laptop menu hide */
+            .menu-toggle { display: block; } /* Hamburger show */
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 2.5rem; letter-spacing: 2px; }
+            .btn-order { width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <i class="fas fa-times close-x" onclick="toggleMenu()"></i>
+        <div class="sidebar-menu">
+            <a href="#"><i class="fas fa-home"></i> Home</a>
+            <a href="#"><i class="fas fa-camera"></i> Portfolio</a>
+            <a href="#"><i class="fas fa-video"></i> Filmography</a>
+            <a href="#"><i class="fas fa-calendar-check"></i> Book Order</a>
+            <a href="#"><i class="fas fa-user-lock"></i> Client Login</a>
+            <a href="#"><i class="fas fa-phone"></i> Contact</a>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo">DY <span>PHOTOGRAPHY</span></div>
+        
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#">Portfolio</a>
+            <a href="#">Filmography</a>
+            <a href="#">Packages</a>
+            <a href="#" style="border: 1px solid var(--gold); padding: 5px 15px; border-radius: 4px; color: var(--gold);">Login</a>
+            <button class="btn-order">Book Now</button>
+        </div>
+
+        <div class="menu-toggle" onclick="toggleMenu()">
+            <i class="fas fa-bars-staggered"></i>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <p>Capturing the Soul of Motion</p>
+        <h1>DY PHOTOGRAPHY</h1>
+        <div style="margin-top: 30px; width: 100%;">
+            <button class="btn-order" style="padding: 15px 45px; border-radius: 0; letter-spacing: 2px;">Explore Gallery</button>
+        </div>
+    </section>
+
+    <script>
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+    </script>
+    <footer class="main-footer">
+    <div class="footer-container">
+        
+        <div class="footer-col brand-col">
+            <div class="footer-logo">DY <span>PHOTOGRAPHY</span></div>
+            <p>Capturing the stories of today that will wow your heart tomorrow. We specialize in luxury wedding and cinematic films.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-col">
+            <h3>Quick Explore</h3>
+            <ul>
+                <li><a href="#"><i class="fas fa-chevron-right"></i> Home</a></li>
+                <li><a href="#"><i class="fas fa-chevron-right"></i> Portfolio</a></li>
+                <li><a href="#"><i class="fas fa-chevron-right"></i> Our Studio</a></li>
+                <li><a href="#"><i class="fas fa-chevron-right"></i> Pricing</a></li>
+                <li><a href="#"><i class="fas fa-chevron-right"></i> Privacy Policy</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h3>Our Services</h3>
+            <ul>
+                <li><a href="#"><i class="fas fa-camera"></i> Wedding Shoot</a></li>
+                <li><a href="#"><i class="fas fa-video"></i> Cinematic Film</a></li>
+                <li><a href="#"><i class="fas fa-heart"></i> Pre-Wedding</a></li>
+                <li><a href="#"><i class="fas fa-child"></i> Baby Shoot</a></li>
+                <li><a href="#"><i class="fas fa-ad"></i> Brand Shoot</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h3>Get In Touch</h3>
+            <div class="contact-item">
+                <i class="fas fa-phone-alt"></i>
+                <span>+91 8305256129</span>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-envelope"></i>
+                <span>hello@dyphotography.com</span>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Pipri Buzurg, Khargone, MP</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 <span>DY Photography</span>. All Rights Reserved. | Crafted with ❤️</p>
+    </div>
+</footer>
+
+<button id="backToTop" title="Go to top"><i class="fas fa-arrow-up"></i></button>
+
+<style>
+/* Footer Base Styling */
+.main-footer {
+    background: #080808;
+    color: #fff;
+    padding: 80px 8% 30px;
+    border-top: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+    gap: 40px;
+    margin-bottom: 50px;
+}
+
+/* Brand Column */
+.footer-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    color: #d4af37;
+    margin-bottom: 20px;
+}
+.footer-logo span { color: #fff; font-size: 0.9rem; }
+.brand-col p { color: #888; line-height: 1.8; font-size: 0.9rem; margin-bottom: 25px; }
+
+/* Titles */
+.footer-col h3 {
+    font-size: 1.2rem;
+    color: #fff;
+    margin-bottom: 25px;
+    position: relative;
+    padding-bottom: 10px;
+}
+.footer-col h3::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 40px; height: 2px;
+    background: #d4af37;
+}
+
+/* Links & Lists */
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 12px; }
+.footer-col ul li a {
+    color: #888;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.footer-col ul li a:hover { color: #d4af37; padding-left: 8px; }
+.footer-col ul li a i { font-size: 0.7rem; color: #d4af37; }
+
+/* Contact Items */
+.contact-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; color: #888; font-size: 0.9rem; }
+.contact-item i { color: #d4af37; }
+
+/* Social Links */
+.social-links { display: flex; gap: 15px; }
+.social-links a {
+    width: 35px; height: 35px; background: #111; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px; transition: 0.3s; border: 1px solid #222;
+}
+.social-links a:hover { background: #d4af37; color: #000; transform: translateY(-3px); }
+
+/* Copyright Bar */
+.footer-bottom {
+    text-align: center;
+    padding-top: 30px;
+    border-top: 1px solid #111;
+    color: #666;
+    font-size: 0.85rem;
+}
+.footer-bottom span { color: #d4af37; font-weight: 600; }
+
+/* 🚀 Back to Top Button */
+#backToTop {
+    display: none;
+    position: fixed;
+    bottom: 100px; /* WhatsApp ke upar rahega */
+    right: 30px;
+    z-index: 99;
+    border: none;
+    outline: none;
+    background-color: #d4af37;
+    color: black;
+    cursor: pointer;
+    padding: 12px 15px;
+    border-radius: 5px;
+    transition: 0.3s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+#backToTop:hover { background-color: #fff; transform: translateY(-5px); }
+
+/* Responsive */
+@media (max-width: 992px) {
+    .footer-container { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+    .footer-container { grid-template-columns: 1fr; }
+    .footer-col { text-align: center; }
+    .footer-col h3::after { left: 50%; transform: translateX(-50%); }
+    .social-links { justify-content: center; }
+    .contact-item { justify-content: center; }
+}
+</style>
+
+<script>
+    // Back to Top Button Logic
+    let mybutton = document.getElementById("backToTop");
+    window.onscroll = function() { scrollFunction() };
+
+    function scrollFunction() {
+        if (document.body.scrollTop > 500 || document.documentElement.scrollTop > 500) {
+            mybutton.style.display = "block";
+        } else {
+            mybutton.style.display = "none";
+        }
+    }
+
+    mybutton.onclick = function() {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+</script>
+</body>
+</html>

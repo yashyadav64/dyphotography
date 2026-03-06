@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Portal | DY Photography</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+    --gold: #D4AF37;
+    --dark: #050505;
+    --glass: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body {
+    background-color: var(--dark);
+    height: 100vh;
+    display: flex;
+    color: white;
+    overflow: hidden;
+}
+
+/* Left Side */
+.login-hero {
+    flex: 1.2;
+    background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
+    url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    padding-left: 10%;
+    position: relative;
+}
+
+.login-hero::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; width: 40%; height: 100%;
+    background: linear-gradient(to right, transparent, var(--dark));
+}
+
+.hero-content { position: relative; z-index: 10; }
+.hero-content h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 4rem;
+    color: var(--gold);
+}
+.hero-content p {
+    font-size: 1.2rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-top: 15px;
+}
+
+/* Login Section */
+.login-section {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--glass);
+    backdrop-filter: blur(25px);
+    padding: 60px 40px;
+    border-radius: 24px;
+    border: 1px solid var(--glass-border);
+    text-align: center;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+}
+
+.logo-box { margin-bottom: 40px; }
+.logo-box h2 { font-family: 'Cinzel', serif; color: var(--gold); }
+
+.input-group {
+    position: relative;
+    margin-bottom: 35px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 5px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #333;
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+}
+
+.input-group label {
+    position: absolute;
+    left: 5px;
+    top: 12px;
+    color: #777;
+    pointer-events: none;
+    transition: 0.3s;
+}
+
+.input-group input:focus ~ label,
+.input-group input:valid ~ label {
+    top: -18px;
+    font-size: 0.75rem;
+    color: var(--gold);
+}
+
+.btn-login {
+    width: 100%;
+    padding: 16px;
+    background: var(--gold);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+}
+
+#error-msg {
+    margin-top: 20px;
+    color: #ff4747;
+    font-size: 0.85rem;
+    display: none;
+}
+
+/* Mobile */
+@media (max-width: 992px) {
+    .login-hero { display: none; }
+    body {
+        background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)),
+        url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80');
+        background-size: cover;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-hero">
+    <div class="hero-content">
+        <p>Your Journey In Frames</p>
+        <h1>Relive Your<br>Special Moments</h1>
+    </div>
+</div>
+
+<section class="login-section">
+<div class="login-card">
+
+<div class="logo-box">
+    <h2>DY STUDIO</h2>
+</div>
+
+<form id="clientLoginForm">
+
+<div class="input-group">
+    <input type="text" id="mobile" required>
+    <label>Mobile Number</label>
+</div>
+
+<div class="input-group">
+    <input type="password" id="passkey" required>
+    <label>Access Code</label>
+</div>
+
+<button type="submit" class="btn-login" id="submitBtn">
+Unlock Gallery
+</button>
+
+<div id="error-msg"></div>
+
+</form>
+</div>
+</section>
+
+<script>
+document.getElementById('clientLoginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    let mobileInput = document.getElementById('mobile').value.trim();
+    const passInput = document.getElementById('passkey').value.trim();
+    const errorArea = document.getElementById('error-msg');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Remove spaces & special characters
+    mobileInput = mobileInput.replace(/\D/g, '');
+
+    // Add country code automatically
+    if (mobileInput.length === 10) {
+        mobileInput = "" + mobileInput;
+    }
+
+    const customerDatabase = {
+        "7999256856": {
+            pass: "0123",
+            redirect: "c index.html"
+        },
+        "9876543210": {
+            pass: "5566",
+            redirect: "priya-photos.html"
+        }
+    };
+
+    const user = customerDatabase[mobileInput];
+
+    if (user && user.pass === passInput) {
+        errorArea.style.display = "none";
+        submitBtn.innerHTML = "Authenticating...";
+
+        setTimeout(() => {
+            window.location.href = user.redirect;
+        }, 1000);
+
+    } else {
+        errorArea.style.display = "block";
+        errorArea.innerHTML = "Access Denied. Check Number or Code.";
+    }
+});
+</script>
+
+</body>
+</html>

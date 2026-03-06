@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DY Photography | My Photos</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <style>
+        :root { --gold: #D4AF37; --dark-bg: #050505; --white: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--dark-bg); color: var(--white); overflow-x: hidden; }
+
+        /* --- NAVBAR --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(10px);
+            position: fixed; width: 100%; top: 0; z-index: 1000; border-bottom: 1.5px solid var(--gold);
+        }
+        .logo { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.5rem; letter-spacing: 2px; }
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a { color: #bbb; text-decoration: none; font-size: 0.8rem; text-transform: uppercase; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--gold); border-bottom: 1px solid var(--gold); }
+
+        /* --- MOBILE SIDEBAR --- */
+        .menu-toggle { display: none; color: var(--gold); font-size: 1.5rem; cursor: pointer; }
+        
+        .sidebar {
+            position: fixed; top: 0; left: -100%; width: 280px; height: 100%;
+            background: #000; z-index: 2000; transition: 0.4s;
+            padding: 30px; border-right: 1px solid var(--gold);
+        }
+        .sidebar.active { left: 0; }
+        .sidebar-close { text-align: right; font-size: 2rem; color: var(--gold); cursor: pointer; margin-bottom: 30px; }
+        .sidebar-links a { display: block; color: #fff; text-decoration: none; padding: 15px 0; border-bottom: 1px solid #222; font-size: 1rem; }
+        .sidebar-links a:hover { color: var(--gold); }
+        .sidebar-overlay { 
+            position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1500; 
+            display: none; 
+        }
+        .sidebar-overlay.active { display: block; }
+
+        /* --- WELCOME SECTION --- */
+        .welcome-box { padding: 120px 5% 40px; text-align: center; }
+        .client-info { 
+            background: #0f0f0f; border: 1px solid rgba(212, 175, 55, 0.3); 
+            max-width: 700px; margin: 0 auto; padding: 25px; border-radius: 15px;
+        }
+        .client-info h1 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.8rem; }
+
+        /* --- FILTER & ZIP DOWNLOAD BAR --- */
+        .controls-bar {
+            position: sticky; top: 75px; z-index: 900;
+            background: rgba(5, 5, 5, 0.9); padding: 15px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #222; backdrop-filter: blur(10px);
+        }
+        .filter-options button { background: none; border: 1px solid #333; color: #fff; padding: 6px 15px; border-radius: 20px; font-size: 0.75rem; cursor: pointer; margin-right: 5px; }
+        .filter-options button.active { background: var(--gold); color: #000; }
+        
+        .btn-zip { 
+            background: var(--gold); color: #000; border: none; padding: 8px 20px; 
+            border-radius: 5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px;
+        }
+        .btn-zip:disabled { background: #333; color: #666; cursor: not-allowed; }
+
+        /* --- PHOTO GRID & CARDS --- */
+        .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 30px 5%; }
+        
+        .dy-card { 
+            position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 3/4; 
+            background: #111; border: 2px solid transparent; cursor: pointer; transition: 0.3s;
+        }
+        .dy-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+        
+        .select-tick {
+            position: absolute; top: 12px; left: 12px; width: 22px; height: 22px;
+            border: 2px solid #fff; border-radius: 50%; z-index: 10;
+        }
+        .dy-card.selected { border-color: var(--gold); transform: scale(0.97); }
+        .dy-card.selected .select-tick { background: var(--gold); border-color: var(--gold); }
+        .dy-card.selected .select-tick::after { content: '✓'; color: #000; display: block; text-align: center; font-size: 14px; font-weight: bold; }
+
+        .card-overlay { 
+            position: absolute; bottom: 0; width: 100%; background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 15px; display: flex; justify-content: flex-end; opacity: 0; transition: 0.3s;
+        }
+        .dy-card:hover .card-overlay { opacity: 1; }
+        .dy-card:hover img { transform: scale(1.1); filter: brightness(0.7); }
+
+        .action-btn { background: var(--gold); color: #000; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; margin-left: 10px; }
+
+        /* --- LIGHTBOX --- */
+        .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 3000; display: none; align-items: center; justify-content: center; }
+        .lightbox.active { display: flex; }
+        .lb-img { max-width: 90%; max-height: 80vh; border-radius: 8px; border: 2px solid #333; }
+        .lb-close { position: absolute; top: 25px; right: 25px; font-size: 2.5rem; color: #fff; cursor: pointer; }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .nav-links { display: none; }
+            .menu-toggle { display: block; }
+            .photo-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .controls-bar { flex-direction: column; gap: 10px; }
+            .logo { font-size: 1.1rem; }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></div>
+        <div class="logo">DY <span>PHOTOGRAPHY</span></div>
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#" class="active">My Photos</a>
+            <a href="#">Packages</a>
+            <a href="#">Booking</a>
+            <button style="background:transparent; color:var(--gold); border:1px solid var(--gold); padding:5px 12px; border-radius:4px;">Logout</button>
+        </div>
+        <div class="menu-toggle" style="visibility: hidden;"><i class="fas fa-bars"></i></div> </nav>
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-close" onclick="toggleSidebar()">&times;</div>
+        <div class="sidebar-links">
+            <a href="#">Home</a>
+            <a href="#" style="color:var(--gold)">My Photos</a>
+            <a href="#">Packages</a>
+            <a href="#">Booking</a>
+            <a href="#">Logout</a>
+        </div>
+    </div>
+
+    <section class="welcome-box">
+        <div class="client-info">
+            <h1>Rahul ❤️ Priya</h1>
+            <p style="color:#777; font-size:0.9rem; margin-top:5px;">Wedding Ceremony | 12 Feb 2025</p>
+        </div>
+    </section>
+
+    <div class="controls-bar">
+        <div class="filter-options">
+            <button class="active">All Photos</button>
+            <button>Wedding</button>
+            <button>Cinematic</button>
+        </div>
+        <button class="btn-zip" id="zipBtn" disabled onclick="downloadAllSelected()">
+            <i class="fas fa-file-archive"></i> Download ZIP (<span id="count">0</span>)
+        </button>
+    </div>
+
+    <div class="photo-grid">
+
+        <div class="dy-card" onclick="toggleSelection(this, 'DSC_7599.JPG')">
+            <div class="select-tick"></div>
+            <img src="DSC_7599.JPG" alt="Wedding 1">
+            <div class="card-overlay">
+                <a href="DSC_7599.JPG" download class="action-btn" onclick="event.stopPropagation()"><i class="fas fa-download"></i></a>
+                <div class="action-btn" onclick="openLB('DSC_7599.JPG', event)"><i class="fas fa-expand"></i></div>
+            </div>
+        </div>
+
+        <div class="dy-card" onclick="toggleSelection(this, 'DSC_7600.JPG')">
+            <div class="select-tick"></div>
+            <img src="DSC_7600.JPG" alt="Wedding 2">
+            <div class="card-overlay">
+                <a href="DSC_7600.JPG" download class="action-btn" onclick="event.stopPropagation()"><i class="fas fa-download"></i></a>
+                <div class="action-btn" onclick="openLB('DSC_7600.JPG', event)"><i class="fas fa-expand"></i></div>
+            </div>
+        </div>
+
+        <div class="dy-card" onclick="toggleSelection(this, 'DSC_7601.JPG')">
+            <div class="select-tick"></div>
+            <img src="DSC_7601.JPG" alt="Wedding 3">
+            <div class="card-overlay">
+                <a href="DSC_7601.JPG" download class="action-btn" onclick="event.stopPropagation()"><i class="fas fa-download"></i></a>
+                <div class="action-btn" onclick="openLB('DSC_7601.JPG', event)"><i class="fas fa-expand"></i></div>
+            </div>
+        </div>
+
+        <div class="dy-card" onclick="toggleSelection(this, 'DSC_7602.JPG')">
+            <div class="select-tick"></div>
+            <img src="DSC_7602.JPG" alt="Wedding 4">
+            <div class="card-overlay">
+                <a href="DSC_7602.JPG" download class="action-btn" onclick="event.stopPropagation()"><i class="fas fa-download"></i></a>
+                <div class="action-btn" onclick="openLB('DSC_7602.JPG', event)"><i class="fas fa-expand"></i></div>
+            </div>
+        </div>
+
+        <div class="dy-card" onclick="toggleSelection(this, 'DSC_7605.JPG')">
+            <div class="select-tick"></div>
+            <img src="DSC_7605.JPG" alt="Wedding 5">
+            <div class="card-overlay">
+                <a href="DSC_7605.JPG" download class="action-btn" onclick="event.stopPropagation()"><i class="fas fa-download"></i></a>
+                <div class="action-btn" onclick="openLB('DSC_7605.JPG', event)"><i class="fas fa-expand"></i></div>
+            </div>
+        </div>
+
+        <div class="dy-card" onclick="toggleSelection(this, 'DSC_7606.JPG')">
+            <div class="select-tick"></div>
+            <img src="DSC_7606.JPG" alt="Wedding 6">
+            <div class="card-overlay">
+                <a href="DSC_7606.JPG" download class="action-btn" onclick="event.stopPropagation()"><i class="fas fa-download"></i></a>
+                <div class="action-btn" onclick="openLB('DSC_7606.JPG', event)"><i class="fas fa-expand"></i></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <span class="lb-close" onclick="closeLB()">&times;</span>
+        <img src="" id="lbImg" class="lb-img">
+    </div>
+
+    <script>
+        let selectedPhotos = [];
+        const zipBtn = document.getElementById('zipBtn');
+        const countSpan = document.getElementById('count');
+
+        // Sidebar Toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        // Selection Toggle Logic
+        function toggleSelection(card, url) {
+            card.classList.toggle('selected');
+            if(card.classList.contains('selected')) {
+                selectedPhotos.push(url);
+            } else {
+                selectedPhotos = selectedPhotos.filter(item => item !== url);
+            }
+            updateZipBtn();
+        }
+
+        function updateZipBtn() {
+            countSpan.innerText = selectedPhotos.length;
+            zipBtn.disabled = selectedPhotos.length === 0;
+        }
+
+        // ZIP Download Logic
+        async function downloadAllSelected() {
+            const zip = new JSZip();
+            const folder = zip.folder("My_Wedding_Photos");
+            const originalBtnText = zipBtn.innerHTML;
+            zipBtn.innerHTML = "<i class='fas fa-spinner fa-spin'></i> Zipping...";
+
+            for (let i = 0; i < selectedPhotos.length; i++) {
+                try {
+                    const response = await fetch(selectedPhotos[i]);
+                    const imgData = await response.blob();
+                    folder.file(`Photo_${i+1}.jpg`, imgData);
+                } catch(e) {
+                    console.error("Download error:", e);
+                }
+            }
+
+            zip.generateAsync({type:"blob"}).then(function(content) {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(content);
+                link.download = "Wedding_Collection.zip";
+                link.click();
+                zipBtn.innerHTML = originalBtnText;
+            });
+        }
+
+        // Lightbox
+        function openLB(src, e) {
+            if(e) e.stopPropagation();
+            document.getElementById('lbImg').src = src;
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeLB() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>

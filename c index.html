@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DY Photography | Client Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --gold: #D4AF37; 
+            --dark-bg: #050505; 
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--dark-bg); color: var(--white); overflow-x: hidden; }
+
+        /* --- NAVBAR --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+            border-bottom: 1.5px solid var(--gold);
+        }
+        .logo { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.5rem; letter-spacing: 2px; }
+        .logo span { color: white; font-size: 0.8rem; }
+
+        .nav-links { display: flex; align-items: center; gap: 25px; }
+        .nav-links a { 
+            color: #bbb; text-decoration: none; font-size: 0.85rem; 
+            text-transform: uppercase; transition: 0.3s;
+        }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-links a i { margin-right: 5px; color: var(--gold); }
+
+        .btn-logout { 
+            background: transparent; color: var(--gold); border: 1px solid var(--gold); 
+            padding: 8px 18px; border-radius: 4px; font-weight: 600; 
+            cursor: pointer; transition: 0.4s; font-size: 0.8rem;
+        }
+        .btn-logout:hover { background: var(--gold); color: black; }
+
+        /* --- MOBILE SIDEBAR --- */
+        .sidebar {
+            position: fixed; top: 0; right: -100%; width: 280px; height: 100vh;
+            background: #000; z-index: 2000; transition: 0.5s ease-in-out;
+            padding: 40px 20px; border-left: 2px solid var(--gold);
+        }
+        .sidebar.active { right: 0; }
+        .close-btn { 
+            font-size: 2rem; color: var(--gold); cursor: pointer; 
+            position: absolute; top: 20px; right: 25px; 
+        }
+        .sidebar-links { margin-top: 60px; }
+        .sidebar-links a { 
+            display: block; color: white; text-decoration: none; font-size: 1.1rem;
+            padding: 15px 0; border-bottom: 1px solid #222; transition: 0.3s;
+        }
+        .sidebar-links a i { color: var(--gold); margin-right: 15px; }
+        .sidebar-links a:hover { color: var(--gold); padding-left: 10px; }
+
+        .overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.8); display: none; z-index: 1500; 
+        }
+        .overlay.active { display: block; }
+
+        /* --- WELCOME CUSTOMER SECTION --- */
+        .welcome-section {
+            padding: 150px 5% 60px;
+            display: flex; justify-content: center; min-height: 100vh;
+            background: radial-gradient(circle at top, #111 0%, #050505 100%);
+        }
+
+        .customer-card {
+            width: 100%; max-width: 850px; background: #0f0f0f;
+            border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 20px;
+            padding: 50px 40px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            animation: slideUp 1s ease-out;
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .customer-card i.main-icon { font-size: 3rem; color: var(--gold); margin-bottom: 20px; display: inline-block; }
+        .customer-card h1 { font-family: 'Cinzel', serif; font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: 40px; letter-spacing: 2px; }
+
+        .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; padding-top: 40px; border-top: 1px solid #222; }
+        .item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .item i { font-size: 1.5rem; color: var(--gold); background: rgba(212, 175, 55, 0.05); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(212, 175, 55, 0.1); }
+        .item span { font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 2px; }
+        .item p { font-size: 1.1rem; font-weight: 600; color: #eee; }
+
+        .menu-btn { display: none; color: var(--gold); font-size: 1.5rem; cursor: pointer; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .menu-btn { display: block; }
+            .customer-card { padding: 40px 20px; }
+            .details-grid { grid-template-columns: 1fr; gap: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <nav>
+        <div class="logo">DY <span>PHOTOGRAPHY</span></div>
+        <div class="nav-links">
+            <a href="#"><i class="fas fa-home"></i> Home</a>
+            <a href="My Photos .html"><i class="fas fa-images"></i> My Photos</a>
+            <a href="#"><i class="fas fa-file-invoice"></i> Booking</a>
+            <a href="#"><i class="fas fa-cog"></i> Settings</a>
+            <button class="btn-logout">Logout</button>
+        </div>
+        <div class="menu-btn" onclick="toggleMenu()"><i class="fas fa-bars-staggered"></i></div>
+    </nav>
+
+    <div class="sidebar" id="sidebar">
+        <i class="fas fa-times close-btn" onclick="toggleMenu()"></i>
+        <div class="sidebar-links">
+            <a href="#" onclick="toggleMenu()"><i class="fas fa-home"></i> Home</a>
+            <a href="My Photos .html" onclick="toggleMenu()"><i class="fas fa-images"></i> My Photos</a>
+            <a href="#" onclick="toggleMenu()"><i class="fas fa-file-invoice"></i> Booking</a>
+            <a href="#" onclick="toggleMenu()"><i class="fas fa-cog"></i> Settings</a>
+            <a href="#" onclick="toggleMenu()" style="color: var(--gold);"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <section class="welcome-section">
+        <div class="customer-card">
+            <i class="fas fa-user-circle main-icon"></i>
+            <h1>Welcome, Rahul ❤️ Priya</h1>
+            
+            <div class="details-grid">
+                <div class="item">
+                    <i class="far fa-calendar-check"></i>
+                    <span>Wedding Date</span>
+                    <p>12 Feb 2025</p>
+                </div>
+                <div class="item">
+                    <i class="fas fa-camera"></i>
+                    <span>Photographer</span>
+                    <p>DY Photography Studio</p>
+                </div>
+                <div class="item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Location</span>
+                    <p>Pipri Buzurg, MP</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 50px;">
+                <button style="background: var(--gold); border:none; padding: 12px 30px; font-weight:bold; cursor:pointer; border-radius: 50px; text-transform:uppercase; font-size:0.8rem; transition: 0.3s;" onmouseover="this.style.boxShadow='0 0 20px var(--gold)'" onmouseout="this.style.boxShadow='none'">Access Your Gallery</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+    </script>
+
+</body>
+</html>
